@@ -1,10 +1,15 @@
 {
-  "name":"dellivery-ndr-rescue","version":"1.0.0","private":true,"type":"module",
-  "engines":{"node":">=22.13"},
-  "scripts":{
-    "start":"node --env-file-if-exists=.env server.js",
-    "test":"node --test test/*.test.js",
-    "eval":"node scripts/eval.js",
-    "smoke":"node scripts/smoke.js"
+  "name": "dellivery-ndr-rescue",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test test/*.test.js",
+    "eval": "node scripts/eval.js",
+    "smoke": "node scripts/smoke.js"
   }
 }
