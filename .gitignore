@@ -1,0 +1,11 @@
+.private/
+.env*
+!.env.example
+data/
+*.sqlite*
+*.log
+.DS_Store
+node_modules/
+.wrangler/
+.vercel/
+coverage/
