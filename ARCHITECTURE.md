@@ -1,0 +1,59 @@
+# Architecture
+
+## Flow
+
+```mermaid
+flowchart LR
+  T[Dellivery sandbox] -->|Open NDR pages| P[Poller]
+  E[Evaluation client] -->|AWB and tenant key| H[HTTP hooks]
+  H -->|Point lookup| T
+  H --> A[Conversation state machine]
+  P --> A
+  C[Customer web chat] <--> A
+  O[Ops inbox and takeover] <--> A
+  A --> L[Local intent model and policy]
+  L --> A
+  A <-->|Timeline, draft, outbox| D[(SQLite WAL)]
+  W[Reminder and retry worker] <--> D
+  W --> A
+  A -->|Check PIN or submit confirmed action| R[Keyed rate limiter and retry]
+  R --> T
+```
+
+**Process boundary.** One Node process serves browser assets, the API, polling and a five-second due-work loop. The browser refreshes every 3.5 seconds when visible. A standalone chat URL is a capability for one conversation. Demo access uses a random HttpOnly cookie. A separate bearer token authorizes the configured ops desk. Evaluation starts are scoped to the supplied TMS tenant key.
+
+**Ingestion.** Poll immediately and every five minutes, following `next_page` in batches of 50. The kickoff describes dropped webhook events, so the feed is the source of truth. Deduplication uses the tenant and NDR ID. A known opt-out suppresses future openings. The evaluation path can fetch a single AWB and verify its shipment opt-out independently of the poller.
+
+## Data model
+
+| Record | Stored fields and invariants |
+|---|---|
+| `tenants` | Key fingerprint, IV, ciphertext, authentication tag. One client and rolling rate budget per fingerprint. AES-256-GCM uses a local key with owner-only file permissions. |
+| `cases` | Random conversation ID, workspace scope, NDR ID, AWB, next due time and JSON record. Unique on scope and NDR. Indexed by scope and AWB, and by due time. |
+| Conversation record | Display name, language, city, brand, payment, amount, reason, status, timestamps, draft fields, pending action, final outcome and ordered events. Each event has time, role and text. Customer phone is excluded. |
+| Embedded write job | Action, validated payload, random idempotency key, attempts and next retry. Stored atomically with the confirmation and event history before dispatch. |
+| `suppressed` | Tenant-specific keyed digest of normalized phone digits. Suppresses additional local conversations for the same contact when a phone is available. |
+
+## Decision policy
+
+`src/nlu.js` extracts dates in IST, slots, PIN, address and landmark. Script and vocabulary cues select response language. For ambiguous intents, a local nearest-neighbour model compares character-trigram vectors with curated examples using cosine similarity. Below the threshold the agent redirects and eventually hands off. Neither the classifier nor a customer-provided instruction can issue a transport request directly. `src/copy.js` contains reviewed-path templates and configurable language, tone and action lists. `src/agent.js` owns the transition rules.
+
+1. Open with the NDR reason. If silent, send one reminder and wait another interval before assigning ops. While human-controlled, record new messages without agent replies. Taking over clears outstanding proposals.
+2. STOP has priority, including during takeover. Acknowledge it once, suppress locally and submit opt-out. End abusive chats politely. Commercial requests receive a fixed refusal. The ops composer blocks common promise terms, which is a basic guard against accidental offers.
+3. For an address, require a house number, landmark and six-digit PIN. Ask the TMS before proposing the address. Preserve the shipment city. For a slot, permit today through day three in IST, excluding Sundays. Revalidate the date on confirmation. Return requests, including “never ordered”, require confirmation.
+4. Read back the proposal. Only a positive confirmation can enqueue a normal write. Corrections replace the proposal. Confirm success after TMS acceptance. Prepaid remains pending until the customer pays.
+
+## Delivery guarantees and failure paths
+
+- Serialize turns and background jobs per conversation in memory. A concurrent second confirmation sees a terminal state. Store one write token before first dispatch. Persisted jobs resume after restart.
+- Send the identical `Idempotency-Key` and body after timeouts, dropped responses, 408, 429 and 5xx. Limit calls to 30 per rolling 60.5 seconds per key, respect `Retry-After` and apply exponential backoff with jitter. A restart resets the local window, so the remote 429 remains authoritative.
+- After five failed attempts, put transient jobs on a delayed retry schedule and show ops the uncertainty. Permanent client errors require manual reconciliation with TMS. Never rebook an uncertain shipment under a new identity. Deduplication assumes TMS honors the header for the recovery period.
+- The audit timeline records the failed scan, ingestion, messages, reminders, takeover, validation, proposals, confirmation, requested write and final or queued disposition. Internal HTTP retries belong to the same logical write. It does not import unrelated courier history.
+
+## Trade-offs and operating limits
+
+SQLite and process-local locks keep a single pilot instance simple. For multiple replicas, move the outbox to transactional shared storage with row leases, partition workers by tenant and coordinate quotas externally. At 2,000 events the full poll needs 40 requests before retries. A larger rollout should ingest webhooks immediately and reconcile misses via a cursor. Paginated open lists can move between reads.
+
+There are no LLM prompts or request-body logs. Error logs contain only generic labels and status. Raw addresses supplied in chat are necessary to confirm and write the correction, and remain in the local case history. TMS credentials are encrypted at rest but the local vault key shares the volume. Restrict and encrypt the volume, move the key to managed secrets, rotate access and enforce deletion windows before handling real data. Replace shared ops tokens and persistent chat links with agent SSO, role checks and expiring customer links. Rate-limit public ingress and redact capability URLs at the proxy. Production opt-out needs an authoritative cross-system consent feed.
+
+The public demo deliberately uses synthetic fixtures. Both the demo and sandbox use the same state machine and UI. The sandbox is the only source for authoritative serviceability and shipment state. The cost and rescue metrics are operational proxies until final scans and a control cohort are available.
