@@ -1,0 +1,2 @@
+carrier,awb,event_id,status,occurred_at,attempt_no,reason_code,deadline_at,payment_type,consent,contact_owner,available_actions,zone,billed_inr,staff_seconds,recipient_ref,sender_ref,consent_ref,outreach
+Blue,P17,Blue1,ndr,2026-12-21T08:22:00.000Z,1,unreachable,2026-12-21T09:00:00.000Z,COD,yes,merchant,reattempt,Pune,0,0,House-A,Shop,Permit1,none

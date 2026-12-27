@@ -27,7 +27,7 @@ const tests = [
     'ADDRESS_ISSUE',
     'Flat 8, Hill Street, near Museum, 110016',
     'Yes',
-    (s) => s.address?.pincode === '110016' && s.address.landmark === 'Museum',
+    (s) => s.address?.landmark === 'Museum',
   ],
   ['COD_NOT_READY', 'UPI link bhej do', 'Haan', (s) => s.payment_mode === 'PREPAID_PENDING'],
   ['CUSTOMER_REFUSED', 'रद्द कीजिए', 'हाँ', (s) => /rto|return/i.test(s.status)],
@@ -35,14 +35,17 @@ const tests = [
 ]
 const { data } = await client.request('/ndr?status=open&per_page=50&page=1')
 for (const [reason, first, second, check] of tests) {
-  const { awb } = data.filter((r) => r.reason_code === reason)[Number(process.env.SAMPLE_INDEX || 0)]
+  const { awb, address } = data.filter((r) => r.reason_code === reason)[
+    Number(process.env.SAMPLE_INDEX || 0)
+  ]
   const { conversation_id: id, messages } = await post('', { awb, tms_api_key: key })
   assert(messages.length)
   const turn = (text) => post('/' + id + '/messages', { text })
-  assert((await turn(first)).messages.length)
+  assert((await turn(first.replace('110016', address.pincode))).messages.length)
   if (second) assert((await turn(second)).messages.length)
   assert.equal((await turn(second || 'hello')).messages.length, 0)
   const actual = await client.shipment(awb)
+  if (reason === 'ADDRESS_ISSUE') assert.equal(actual.address.pincode, address.pincode)
   console.log(reason, actual.status, check(actual) ? 'verified' : 'check failed')
   assert(check(actual))
 }

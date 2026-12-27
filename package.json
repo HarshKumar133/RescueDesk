@@ -7,6 +7,12 @@
     "node": ">=22.13"
   },
   "scripts": {
+    "merchant:replay": "node scripts/merchant-replay.js",
+    "merchant:copy": "node scripts/merchant-copy.js",
+    "merchant:language": "node scripts/merchant-language.js",
+    "merchant:shift": "node scripts/merchant-shift.js",
+    "merchant": "node merchant/server.js",
+    "readiness": "node scripts/readiness.js --strict",
     "start": "node --env-file-if-exists=.env server.js",
     "test": "node --test test/*.test.js",
     "eval": "node scripts/eval.js",

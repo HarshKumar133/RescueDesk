@@ -1,6 +1,37 @@
 # Architecture
 
-## Flow
+## Merchant pilot boundary
+
+`npm run merchant` starts a separate loopback service. The landing page serves the same fictional courier aggregate to every visitor. The four-section desk is session scoped. The assessment service below remains the only entry point to the TMS sandbox and evaluation hooks.
+
+```mermaid
+flowchart LR
+  I[Anonymized CSV or manual scan] --> C[Local mapping and column removal]
+  C --> V[Validate and preview]
+  D[Isolated demo session] --> T[(Demo SQLite)]
+  V -->|Confirm revision| S[(Merchant SQLite)]
+  S --> E[Reconcile conflicts and apply fresh rules]
+  E --> Q[Cutoff queue and final outcomes]
+  Q -->|Review decision| S
+  Q -->|Optional practice| B[Training inbox]
+  B <--> A[Shared dialogue and operator policy]
+  A --> M[Simulated writes only]
+  B -->|Versioned training thread| S
+```
+
+`merchant/store.js` tracks teams, named users, expiring sessions, imports, scans and reviews. Scans are identified by team, carrier and source event. Shipment summaries group by team, carrier and shipment reference. A fresh preview is required if the ledger changes before import. Missing cost and missing time are independent. The role checks run in the service. A browser-only trip simulator has no connection to the database.
+
+`merchant/inbox.js` stores optional shipment links and revisioned practice threads per team. `src/operator.js` shares takeover, release and commercial-message checks with the assessment. The merchant channel uses a simulated client, checks persisted practice timers every 15 seconds independently of browser reads and never writes training events to the scan ledger. Its customer view needs the workspace session. The [merchant guide](docs/merchant.md) describes local limits. The [product build prompt](docs/product-build-prompt.md) specifies the separate requirements for field operations.
+
+### Local merchant evidence
+
+The process opens `ledger.sqlite` for businesses and `demo.sqlite` for demo sessions. The session determines membership for every API request. Named owners manage accounts and imports. Supervisors set freshness rules, settle conflicting evidence and reassign work. Reviewers manage their cases, and viewers have read and export access. The server never mounts the evaluation hooks on this port.
+
+`merchant/intake.js` appends normalized source evidence with a batch ID, mapping revision, operator and receipt time. Source identity is scoped to workspace and carrier. A missing ID uses the parcel, occurrence time and normalized status. Disputed evidence remains available to a supervisor. Decisions bind to the exact competing hashes. New variants reopen review. `merchant/projection.js` reads the legacy and current records together, separates operator reports from carrier scans and rebuilds current results. A transaction verifies the fresh version, assignee and policy when appending to the case journal. Training messages stay out of these calculations.
+
+A single local writer and rebuild-on-read simplify inspection and rollback. The trade-off is repeated work as history grows. Load-test before hosting. `merchant/rehearsal.js` is an independent SQLite test double with no production routes. See the [release notes](docs/merchant-release.md) for migration, rollback and safety boundaries.
+
+## Assessment flow
 
 ```mermaid
 flowchart LR
@@ -22,7 +53,7 @@ flowchart LR
 
 **Process boundary.** One Node process serves browser assets, the API, polling and a five-second due-work loop. The browser refreshes every 3.5 seconds when visible. A standalone chat URL is a capability for one conversation. Demo access uses a random HttpOnly cookie. A separate bearer token authorizes the configured ops desk. Evaluation starts are scoped to the supplied TMS tenant key.
 
-**Ingestion.** Poll immediately and every five minutes, following `next_page` in batches of 50. The kickoff describes dropped webhook events, so the feed is the source of truth. Deduplication uses the tenant and NDR ID. A known opt-out suppresses future openings. The evaluation path can fetch a single AWB and verify its shipment opt-out independently of the poller.
+**Ingestion.** Poll immediately and every five minutes, following `next_page` in batches of 50. The kickoff describes dropped webhook events, so the feed is the source of truth. Deduplication uses the tenant and NDR ID. A known opt-out suppresses future openings. If a write is uncertain, suppression preserves the original job for reconciliation and stops its automatic rebooking. The evaluation path can fetch a single AWB and verify its shipment opt-out independently of the poller.
 
 ## Data model
 

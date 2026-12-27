@@ -1,0 +1,377 @@
+/* Daily work queue and evidence sheet. */
+.refreshRow {
+  margin: -12px 2px 14px;
+}
+.refreshRow .link {
+  padding: 5px;
+  color: var(--blue);
+}
+.priority {
+  display: flex;
+  gap: 7px;
+  overflow: auto;
+  padding: 10px 20px 5px;
+  scrollbar-width: thin;
+}
+.priority button {
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  border-color: var(--line);
+}
+.priority b {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.84;
+}
+.priority [aria-pressed='true'] {
+  background: #23385f;
+  color: white;
+  border-color: #23385f;
+}
+.shipments .guide {
+  white-space: normal;
+  max-width: 208px;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.shipments td small {
+  font-size: 11.5px;
+}
+.nextLine em {
+  font-style: normal;
+  color: #a84f1d;
+}
+.shipments .nextLine {
+  margin-top: 4px;
+}
+#dialog .owners .key {
+  padding: 5px 0;
+}
+#dialog .work,
+.mapFile {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f7f9fe;
+  gap: 12px;
+  margin: 8px 0;
+}
+.work h3,
+.verify h3 {
+  margin: 0;
+}
+.work fieldset,
+.mapFile {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.work fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.work fieldset[hidden] {
+  display: none;
+}
+.verify {
+  border-left: 3px solid #dc9748;
+  padding-left: 12px;
+}
+.verify small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#dialog .variant {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+}
+.variant input {
+  width: auto;
+  flex: none;
+}
+textarea {
+  font:
+    12px/1.45 ui-monospace,
+    monospace;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  resize: vertical;
+  color: inherit;
+  background: white;
+  width: 100%;
+}
+.mapFile summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 600;
+  padding-block: 3px;
+}
+.mapFile input,
+.mapFile select,
+.work input,
+.work select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+#dialog .mapRow {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 12px;
+  align-items: center;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  padding: 4px 0;
+}
+.mapRow span {
+  min-width: 0;
+}
+.mapRow select {
+  font-size: 12px;
+  padding: 7px;
+}
+.brief,
+.impact {
+  margin: 0 0 20px;
+  padding: 22px;
+}
+.brief .row,
+.totals {
+  flex-wrap: wrap;
+}
+.reportGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0 12px;
+}
+.reportGrid button {
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 7px;
+  background: #f7f9ff;
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+.reportGrid button:hover {
+  background: #ecf1ff;
+  border-color: #abc2ff;
+}
+.reportGrid button strong {
+  margin-left: auto;
+  color: #19345b;
+  font-size: 18px;
+}
+.reportGrid button span:last-child {
+  color: var(--blue);
+}
+.brief .totals {
+  justify-content: flex-start;
+}
+.totals button {
+  font-size: 12px;
+  border: none;
+  background: #edf6f4;
+  color: #22685c;
+  padding: 6px 10px;
+}
+.totals small {
+  margin-left: auto;
+}
+.reportPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin: 20px 0 10px;
+}
+.reportPair h3 {
+  margin-bottom: 6px;
+}
+.reportPair .key {
+  padding: 7px 0;
+  font-size: 13px;
+}
+#scenario {
+  display: grid;
+  align-items: end;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 10px;
+  margin: 18px 0;
+}
+#scenario label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+#math {
+  margin-top: 12px;
+  color: #275568;
+}
+#math:empty {
+  display: none;
+}
+.context .evidence,
+.infoCopy .evidence {
+  background: #eef3ff;
+  padding: 12px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  margin-bottom: 18px;
+  color: #2b4776;
+  font-size: 12px;
+}
+.evidence b,
+.evidence small {
+  display: block;
+}
+.composer select {
+  font-size: 12px;
+  padding: 4px 5px;
+}
+#main .chat-lead .tag {
+  display: inline-flex;
+}
+@media (max-width: 1180px) {
+  .reportGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #scenario {
+    grid-template-columns: 1fr 1fr;
+  }
+  .shipments .guide {
+    max-width: 160px;
+  }
+}
+@media (max-width: 940px) {
+  .shipments .guide {
+    display: none;
+  }
+  .shipments td {
+    white-space: normal;
+  }
+  .shipments tr td:nth-child(3) {
+    max-width: 205px;
+  }
+}
+@media (max-width: 780px) {
+  .priority {
+    padding: 10px 13px 6px;
+  }
+  .refreshRow {
+    margin: 0 0 10px;
+    gap: 2px;
+  }
+  .refreshRow small {
+    font-size: 11px;
+  }
+  .refreshRow .link {
+    font-size: 12px;
+  }
+  .reportPair {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .reportGrid button {
+    font-size: 12px;
+    padding: 9px;
+    gap: 4px;
+  }
+  .reportGrid button strong {
+    font-size: 16px;
+  }
+  .reportGrid button span:last-child {
+    display: none;
+  }
+  .totals small {
+    margin-left: 0;
+  }
+  .totals button {
+    font-size: 11px;
+  }
+  .brief,
+  .impact {
+    padding: 14px;
+  }
+  #scenario {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .shipments .nextLine,
+  .shipments tr td:nth-child(3) small {
+    white-space: normal;
+    font-size: 11px;
+  }
+  .shipments tr td:nth-child(3) {
+    max-width: none;
+    grid-column: 1/-1;
+    grid-row: 4;
+  }
+  .shipments tr td:nth-child(3):after {
+    content: attr(data-hint);
+    display: block;
+    font-size: 11px;
+    color: #394c6c;
+  }
+  .shipments tr td:nth-child(5) {
+    grid-row: 2/4;
+  }
+  .shipments tr td:nth-child(2) {
+    grid-row: 2/4;
+  }
+  .bar nav {
+    overflow-x: auto;
+  }
+  .reportGrid {
+    gap: 7px;
+  }
+}
+@media (max-width: 450px) {
+  .chat-lead h1 {
+    font-size: 20px;
+  }
+  .chat-lead .flex {
+    flex-wrap: wrap;
+  }
+  .chat-lead .btn {
+    font-size: 11px;
+  }
+  .work .two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  header,
+  .lead,
+  .impact,
+  .bottom,
+  .brief button span:last-child,
+  .brief > .row:first-child button,
+  .brief ~ * {
+    display: none !important;
+  }
+  body,
+  :root {
+    background: white;
+  }
+  .wrap {
+    width: 100%;
+  }
+  .cards {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .reportGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .brief {
+    break-inside: avoid;
+  }
+}

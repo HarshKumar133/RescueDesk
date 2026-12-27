@@ -11,5 +11,9 @@ jobs:
         with:
           node-version: 24
       - run: node --check public/app.js
+      - run: for file in merchant/web/*.js; do node --check "$file"; done
+      - run: npm run merchant:shift
+      - run: npm run merchant:language
+      - run: npm run readiness
       - run: npm test
       - run: docker build -t rescue-desk .

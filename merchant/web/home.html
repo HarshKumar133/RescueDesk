@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RescueDesk · Delivery recovery for merchants</title>
+    <meta
+      name="description"
+      content="Review failed deliveries, rehearse multilingual customer conversations and verify courier outcomes in RescueDesk’s local merchant pilot."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/home.css" />
+    <script type="module" src="/home.js"></script>
+  </head>
+  <body>
+    <section id="top">
+      <img
+        class="landscape"
+        src="/crossing.png"
+        fetchpriority="high"
+        alt="A delivery truck crossing a reservoir in the morning light"
+      />
+      <header>
+        <a class="wordmark" href="#top"
+          ><svg aria-hidden="true" width="25" height="27" viewBox="0 0 32 32" fill="currentColor">
+            <path d="M1 8 16 1l15 7-15 7zm0 3 13.5 6.5V31L1 24.5zm16.5 6.5L31 11v13.5L17.5 31Z" />
+            <path d="m8 4 15 7.5v6" stroke="#f6e9d9" stroke-width="2" fill="none" /></svg
+          >RescueDesk</a
+        >
+        <nav id="links">
+          <a href="#tour">How it works</a><a href="#conversations">Inbox</a
+          ><a href="#results">Outcomes</a><a href="/trips">Trip simulator</a>
+        </nav>
+        <div>
+          <a href="/desk?account=login" id="login">Sign in</a
+          ><a href="/desk?account=register" class="pill dark">Get started</a>
+          <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="links">☰</button>
+        </div>
+      </header>
+      <main>
+        <span class="kicker"><i></i> Last-mile delivery recovery</span>
+        <h1>Give every delivery<br />a second chance.</h1>
+        <p>Catch failed orders early and help buyers choose what happens next.</p>
+        <div class="buttons">
+          <a class="pill dark" href="/desk">Open workspace <span>↗</span></a
+          ><a class="pill" href="#tour">Take a tour <span>↓</span></a>
+        </div>
+      </main>
+      <section class="console" aria-label="Sample courier activity">
+        <div class="counter">
+          <div>Failed deliveries</div>
+          <strong id="total">48</strong><small>Sample shipments</small>
+          <div id="values"></div>
+        </div>
+        <div class="graph">
+          <div class="filters" aria-label="Choose a sample courier">
+            <button aria-pressed="true" data-carrier="">All</button
+            ><button data-carrier="swift parcel">Swift Parcel</button
+            ><button data-carrier="north line">North Line</button
+            ><button data-carrier="city post">City Post</button>
+          </div>
+          <div id="plot" aria-live="polite"></div>
+        </div>
+        <div class="breakdown">
+          <div><b>Retry progress</b><a href="/desk#outcomes">View outcomes ↗</a></div>
+          <div id="stages"></div>
+        </div>
+      </section>
+    </section>
+    <div class="band">
+      <span>Built for</span><b>Independent shops</b><b>D2C brands</b><b>Courier teams</b
+      ><b>Local dispatch</b>
+    </div>
+    <section class="feature" id="tour">
+      <div class="copy">
+        <span class="eyebrow">How it works</span>
+        <h2>What needs attention before dispatch?</h2>
+        <p>
+          Start with a courier export. RescueDesk groups scans by shipment and brings approaching cutoffs
+          to the top.
+        </p>
+        <div id="steps">
+          <button aria-pressed="true"><span>01</span>Import courier scans</button>
+          <button aria-pressed="false"><span>02</span>Check the deadline</button>
+          <button aria-pressed="false"><span>03</span>Review the final scan</button>
+        </div>
+      </div>
+      <div class="scene"><article id="stage" aria-live="polite"></article></div>
+    </section>
+    <section id="conversations">
+      <div class="feature">
+        <div class="preview">
+          <div class="filters" id="lang">
+            <button aria-pressed="true">English</button><button>हिन्दी</button><button>Hinglish</button
+            ><button>தமிழ்</button>
+          </div>
+          <div id="messages" aria-live="polite"></div>
+          <a href="/desk#inbox">Open Inbox ↗</a>
+        </div>
+        <div class="copy">
+          <span class="eyebrow">Multilingual inbox</span>
+          <h2>Ask the buyer in their language.</h2>
+          <p>
+            Practice rescheduling, correcting an address or switching from cash to prepaid. Take over a
+            chat when a buyer needs help.
+          </p>
+          <p>Try a sample conversation. Messages stay on this computer.</p>
+          <a class="pill dark" href="/desk#inbox">Try the inbox <span>↗</span></a>
+        </div>
+      </div>
+    </section>
+    <section id="results" class="feature">
+      <div class="copy">
+        <span class="eyebrow">Delivery outcomes</span>
+        <h2>Did the parcel actually arrive?</h2>
+        <p>
+          A new delivery slot is only the first step. Track the next attempt, the final scan and what the
+          retry cost your team.
+        </p>
+        <a href="/desk#outcomes" class="pill dark">Explore outcomes <span>↗</span></a>
+      </div>
+      <article class="outcome">
+        <div>Sample shipments <b>48</b></div>
+        <div class="stack"><i></i><i></i><i></i></div>
+        <div>Delivered <b>18</b></div>
+        <div>Returned <b>7</b></div>
+        <div>Awaiting a final scan <b>23</b></div>
+      </article>
+    </section>
+    <section class="closing">
+      <h2>Try your first delivery review.</h2>
+      <p>Explore the demo or start with an anonymized courier report.</p>
+      <div class="buttons">
+        <a class="pill" href="/desk">Open workspace ↗</a
+        ><a href="/desk#imports">View import templates →</a>
+      </div>
+    </section>
+    <footer>
+      <a class="wordmark" href="#top">RescueDesk</a><span>Local pilot · Simulated conversations</span
+      ><a href="/desk#queue">Shipments</a><a href="/desk#inbox">Inbox</a
+      ><a href="/desk#outcomes">Outcomes</a><a href="/desk#imports">Import</a>
+    </footer>
+  </body>
+</html>

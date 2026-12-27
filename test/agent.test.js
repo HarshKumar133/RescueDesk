@@ -176,6 +176,7 @@ test('outbox survives process restart and the replay uses the stored identity', 
       },
     },
     save,
+    recovered.job.retryAt, // Advance the fixture clock to the first scheduled retry.
   )
   assert.equal(actual, token)
   assert.equal(db.get(c.id).c.status, 'Resolved')

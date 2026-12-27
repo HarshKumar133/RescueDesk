@@ -1,0 +1,2 @@
+courier,waybill,event_id,shipment_status,scan_time,attempt,ndr_reason,action_by,payment_mode,consent_status,owner,allowed_action,service_zone,cost_inr,staff_seconds,recipient_ref,sender_ref,consent_ref,outreach
+Red,P17,Red1,ndr,2026-12-21T08:22:00.000Z,1,unreachable,2026-12-21T09:00:00.000Z,COD,yes,carrier,reattempt,Pune,0,0,House-B,Shop,Permit1,none

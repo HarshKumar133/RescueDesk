@@ -63,7 +63,7 @@ export async function seed(now = Date.now()) {
       [3, 'hinglish', ['Maine order nahi kiya']],
       [0, 'en', ['I need to change the time.']],
       [2, 'en', ['Please send me a UPI link', 'Yes']],
-      [1, 'en', ['House 23, Lake Road, near Market, 600020', 'Yes']],
+      [1, 'en', ['House 23, Lake Road, near Market, 110016', 'Yes']],
       [3, 'en', ['Please return this', 'Yes']],
       [4, 'en', [day + ' morning', 'Yes']],
     ][i < 10 ? i : 6 + (i % 4)]

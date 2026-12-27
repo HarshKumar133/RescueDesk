@@ -1,3 +1,4 @@
+import { slotOpen, verificationReason, decliningTime, changeRequest, sameRoute } from './safeguards.js'
 import { say, policy, languages } from './copy.js'
 import {
   language,
@@ -44,6 +45,7 @@ export function start(row, now = Date.now()) {
     attempt: attempt_no,
     name: customer.name,
     city: address.city,
+    postalArea: address.pincode?.slice(0, 3),
     amount: cod_amount,
     payment: payment_mode,
     lang: languages.includes(customer.preferred_language) ? customer.preferred_language : 'en',
@@ -84,6 +86,12 @@ export function tick(c, now, delay) {
   }
   return false
 }
+export function preserveUncertain(c, now) {
+  if (!c.job || c.job.kind === 'opt_out') return
+  c.reconciliation = { ...c.job, retryAt: null, heldAt: now }
+  delete c.job
+  stamp(c, 'Uncertain write held for dispatch reconciliation', now)
+}
 function escalate(c, now, reason = 'Human assistance requested') {
   c.status = 'Needs ops'
   stamp(c, reason, now)
@@ -111,9 +119,22 @@ export async function flush(c, client, save, now = Date.now()) {
   const job = c.job
   if (!job) return
   const { kind, body, token } = job
+  if (kind === 'reattempt' && !slotOpen(body, now)) {
+    job.retryAt = null
+    c.status = 'Needs ops'
+    stamp(c, 'Slot expired · verify booking with dispatch before any further action', now)
+    save(c)
+    return
+  }
   try {
     await client.write(c.awb, routes[kind], body, token)
   } catch (e) {
+    if (save.suppressed?.(c) && kind !== 'opt_out') {
+      preserveUncertain(c, now)
+      c.status = 'Opted out'
+      save(c)
+      return
+    }
     const terminal = e.status >= 400 && e.status < 500 && ![408, 429].includes(e.status)
     job.tries = (job.tries || 0) + 1
     job.retryAt = terminal ? null : now + Math.min(3600000, 30000 * 2 ** Math.min(job.tries, 7))
@@ -130,6 +151,15 @@ export async function flush(c, client, save, now = Date.now()) {
       c.status = 'Needs ops'
       if (job.tries === 1) send(c, say(c, 'handoff'), now)
     }
+    save(c)
+    return
+  }
+  if (save.suppressed?.(c) && kind !== 'opt_out') {
+    stamp(c, 'TMS accepted after contact suppression · ' + routes[kind], now)
+    c.status = 'Opted out'
+    c.result = body
+    c.outcome = kind
+    delete c.job
     save(c)
     return
   }
@@ -154,14 +184,27 @@ async function commit(c, action, client, save, now) {
 export async function receive(c, raw, client, save = () => {}, now = Date.now()) {
   if (c.status === 'Opted out') return
   const t = raw.toLowerCase().trim().replaceAll('’', "'")
-  if (finished(c) && !stopped(t)) return
+  const correction =
+    c.status === 'Resolved' &&
+    !affirmative(t) &&
+    (changeRequest(t) || verificationReason(t) || schedule(t, now).slot)
+  if (finished(c) && !stopped(t) && !correction) return
   stamp(c, raw, now, 'customer')
   c.replied = true
   const lang = language(t, c.lang)
   if (policy(c).languages.includes(lang)) c.lang = lang
   if (stopped(t)) {
+    if (c.job && c.job.kind !== 'opt_out') preserveUncertain(c, now)
     send(c, say(c, 'ok_opt_out'), now)
     return commit(c, { kind: 'opt_out', body: {} }, client, save, now)
+  }
+  if (correction) {
+    c.changeRequest = { at: now, priorOutcome: c.outcome }
+    if (verificationReason(t) === 'Wrong recipient') c.wrongRecipient = true
+    stamp(c, 'Correction requested · verify the original action with dispatch', now)
+    c.status = 'Needs ops'
+    if (!c.wrongRecipient) send(c, say(c, 'change'), now)
+    return
   }
   if (c.job || c.status === 'Human' || c.status === 'Needs ops') return
   if (!policy(c).languages.includes(lang)) return escalate(c, now, 'Language outside brand policy')
@@ -172,6 +215,19 @@ export async function receive(c, raw, client, save = () => {}, now = Date.now())
     c.closed = now
     return send(c, say(c, c.outcome), now)
   }
+  const check = verificationReason(t)
+  if (check) {
+    delete c.pending
+    delete c.slot
+    delete c.addr
+    if (check === 'Wrong recipient') {
+      c.wrongRecipient = true
+      c.status = 'Needs ops'
+      stamp(c, check, now)
+      return
+    }
+    return escalate(c, now, check)
+  }
   if (forbidden(t)) {
     delete c.pending
     c.status = 'Active'
@@ -181,7 +237,7 @@ export async function receive(c, raw, client, save = () => {}, now = Date.now())
   const invalidDate = () =>
     send(c, say(c, 'invalid') + ' · ' + options(now).join(', ') + '. ' + say(c, 'when'), now)
   if (c.pending && affirmative(t)) {
-    if (c.pending.kind === 'reattempt' && !options(now).includes(c.pending.body.date)) {
+    if (c.pending.kind === 'reattempt' && !slotOpen(c.pending.body, now)) {
       delete c.pending
       delete c.slot
       c.status = 'Active'
@@ -197,6 +253,16 @@ export async function receive(c, raw, client, save = () => {}, now = Date.now())
     delete c.slot
     delete c.addr
     return send(c, say(c, 'redirect'), now)
+  }
+  if (
+    decliningTime(t, now) ||
+    (previous === 'reattempt' &&
+      /^(?:not |no |नहीं|வேண்டாம்|nahi )/.test(t) &&
+      !schedule(t, now).date &&
+      !schedule(t, now).slot)
+  ) {
+    delete c.slot
+    return send(c, say(c, 'when'), now)
   }
   const action = intent(t)
   if (action === 'handoff') return escalate(c, now)
@@ -233,6 +299,10 @@ export async function receive(c, raw, client, save = () => {}, now = Date.now())
     } catch {
       return escalate(c, now, 'PIN lookup unavailable')
     }
+    if (!sameRoute(c, a.pincode)) {
+      delete c.addr
+      return escalate(c, now, 'PIN outside original service area · verify routing')
+    }
     stamp(c, 'PIN serviceability verified', now)
     return propose(c, 'address_update', { ...a, city: c.city }, now)
   }
@@ -258,6 +328,10 @@ export async function receive(c, raw, client, save = () => {}, now = Date.now())
     if (slot) draft.slot = slot
     if (ambiguous) delete draft.slot
     if (!draft.date || !draft.slot) return send(c, say(c, 'when'), now)
+    if (!slotOpen(draft, now)) {
+      delete c.slot
+      return send(c, say(c, 'elapsed') + ' ' + say(c, 'when'), now)
+    }
     return propose(c, 'reattempt', { ...draft, note: 'Confirmed via Dellivery chat' }, now)
   }
   if ((c.unknown = (c.unknown || 0) + 1) >= 3) return escalate(c, now, 'Repeated unclear requests')

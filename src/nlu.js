@@ -92,6 +92,9 @@ export function language(text, previous) {
   return previous
 }
 export const stopped = (t) =>
+  /\bstop (?:contacting|calling|sending|texting|messaging|reaching out)|(?:do not|don't|dont|never) (?:send|text|call|reach out)(?: .*?(?:messages?|me|again)|$)|remove me from|no more (?:messages|texts)|संपर्क मत|संदेश न भेज|संदेश भेजना बंद|தொடர்பு கொள்ள வேண்டாம்|தொடர்பு கொள்ளாதீர்கள்|செய்தி அனுப்ப வேண்டாம்/i.test(
+    t,
+  ) ||
   /^(?:please\s+)?stop\b(?! wasting)|\b(unsubscribe|opt[ -]?out|do not (message|contact)|don'?t (message|contact)|stop (sending|messaging|texting)|message[s]? (mat bhej\w*|band)|bhejna band)\b|संदेश मत|मैसेज बंद|நிறுத்துங்கள்|செய்தி வேண்டாம்/i.test(
     t,
   )

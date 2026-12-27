@@ -164,10 +164,10 @@ function metrics() {
       )
     : null
   const cards = [
-    ['Contacted', all.length, 'chat', 'blue', '#5578f1', all.map((c) => ({ ...c, closed: null }))],
+    ['Chats opened', all.length, 'chat', 'blue', '#5578f1', all.map((c) => ({ ...c, closed: null }))],
     ['Resolved', resolved.length, 'check', 'green', '#21b787', resolved],
     [
-      'Rescue rate',
+      'Recovery actions',
       all.length ? ((100 * rescued.length) / all.length).toFixed(1).replace('.0', '') + '%' : '—',
       'rescue',
       'violet',
@@ -212,8 +212,8 @@ function metrics() {
       },
       'outcome',
     ) +
-    `<section class="panel"><h2>Estimated messaging cost</h2><h1>${rescued.length ? '₹' + (cost / rescued.length).toFixed(2) : '—'} per rescue</h1><p>₹${cost.toFixed(2)} total at ₹${desk.price} per outbound message. Includes reminders and ops replies. Excludes staffing and hosting.</p></section>
- <section class="panel"><h2>How to read these numbers</h2><p>${all.filter((c) => c.replied).length} customers replied. ${rescued.length} of ${all.length} contacted shipments have a confirmed recovery action. A rescue is a scheduled delivery, updated address or prepaid switch. Final delivery is still unverified. Resolved also includes confirmed returns. Median time runs from first contact to acceptance.</p></section>`
+    `<section class="panel"><h2>Estimated messaging cost</h2><h1>${rescued.length ? '₹' + (cost / rescued.length).toFixed(2) : '—'} per recovery action</h1><p>₹${cost.toFixed(2)} total at ₹${desk.price} per outbound message. Includes reminders and ops replies. Excludes staffing and hosting.</p></section>
+ <section class="panel"><h2>How to read these numbers</h2><p>${all.filter((c) => c.replied).length} customers replied. ${rescued.length} of ${all.length} chats have a confirmed recovery action. A recovery action is a scheduled delivery, updated address or prepaid switch. Final delivery is still unverified. Resolved also includes confirmed returns. Median time runs from first contact to acceptance.</p></section>`
 }
 function queue() {
   const signature = JSON.stringify([
@@ -285,7 +285,7 @@ function thread(c) {
   const top = chat
     ? `<div class="person"><div class="flex">${logo}<div><h2>Dellivery</h2><small>${esc(c.brand)} · ${esc(c.awb)}</small></div></div>${icon('chat', 23)}</div>`
     : `<div class="person"><div class="flex"><button data-do="back" class="mobile" title="Back">${icon('back')}</button>${avatar(c.name)}<div><h2 class="clip">${esc(c.name)}</h2><small>${langs[c.lang]} · ${human ? 'Ops active' : done(c) ? c.status : c.status === 'Needs ops' ? 'Needs ops' : 'AI active'}</small></div></div>
- <div class="tools">${done(c) ? chip(c) : `<button class="btn" title="${human ? 'Resume AI' : 'Take over'}" data-do="${human ? 'release' : 'takeover'}" ${c.blocked ? 'disabled' : ''}>${icon(human ? 'ai' : 'takeover')}<span>${human ? 'Resume AI' : 'Take over'}</span></button>`}
+ <div class="tools">${done(c) ? chip(c) : `<button class="btn" title="${human ? 'Resume AI' : 'Take over'}" data-do="${human ? 'release' : 'takeover'}" ${c.blocked || c.wrongRecipient || (human && c.changeRequest) ? 'disabled' : ''}>${icon(human ? 'ai' : 'takeover')}<span>${human ? 'Resume AI' : 'Take over'}</span></button>`}
  <button class="icon info" title="Shipment details" data-do="info">${icon('info')}</button>
  <a class="btn icon" title="Open customer chat" aria-label="Open customer chat" target="_blank" rel="noopener" href="/chat/${c.id}">${icon('external')}</a></div></div>`
   let current = ''
@@ -308,17 +308,34 @@ function thread(c) {
     hinglish: ['Haan', 'Nahi'],
     en: ['Yes', 'No'],
   }
-  const choices = c.pending
-    ? localized[c.lang]
-    : c.reason === 'ADDRESS_ISSUE'
-      ? ['Flat 8, Hill Road, near SBI ATM, 110016']
-      : c.reason === 'COD_NOT_READY'
-        ? ['Pay online', 'Reschedule']
-        : ['Tomorrow morning', 'Return it']
-  const form = done(c)
-    ? `<div class="composer"><div class="flex muted">${icon('check')} ${c.status === 'Opted out' ? 'Opted out' : c.status === 'Closed' ? 'Chat closed' : 'Conversation resolved'}</div></div>`
-    : `<form id="send" class="composer">${chat ? '' : `<div class="foot"><span class="flex">${icon(human ? 'takeover' : 'user', 15)} ${human ? 'Reply as ops' : 'Reply as customer'}</span>${human ? 'AI paused' : `<div class="chips">${choices.map((x) => `<button type="button" data-reply="${x}">${x}</button>`).join('')}</div>`}</div>`}
- <div class="entry"><input id="reply" maxlength="1200" required autocomplete="off" placeholder="Type a message…" aria-label="Message"><button class="icon primary" title="Send message">${icon('send', 18)}</button></div></form>`
+  const choices =
+    c.status === 'Resolved' || c.status === 'Needs ops'
+      ? []
+      : c.pending
+        ? localized[c.lang]
+        : c.reason === 'ADDRESS_ISSUE'
+          ? desk?.live ||
+            !['Mumbai', 'New Delhi', 'Chennai', 'Bengaluru', 'Pune', 'Lucknow'].includes(c.city)
+            ? []
+            : [
+                'Flat 8, Hill Road, near SBI ATM, ' +
+                  {
+                    Mumbai: '400013',
+                    'New Delhi': '110016',
+                    Chennai: '600020',
+                    Bengaluru: '560038',
+                    Pune: '411021',
+                    Lucknow: '226010',
+                  }[c.city],
+              ]
+          : c.reason === 'COD_NOT_READY'
+            ? ['Pay online', 'Reschedule']
+            : ['Tomorrow morning', 'Return it']
+  const form =
+    (done(c) && c.status !== 'Resolved') || c.wrongRecipient
+      ? `<div class="composer"><div class="flex muted">${icon('check')} ${c.status === 'Opted out' ? 'Opted out' : c.status === 'Closed' || c.wrongRecipient ? 'Chat closed' : 'Conversation resolved'}</div></div>`
+      : `<form id="send" class="composer">${chat ? '' : `<div class="foot"><span class="flex">${icon(human ? 'takeover' : 'user', 15)} ${human ? 'Reply as ops' : 'Reply as customer'}</span>${human ? 'AI paused' : `<div class="chips">${choices.map((x) => `<button type="button" data-reply="${x}">${x}</button>`).join('')}</div>`}</div>`}
+ <div class="entry"><input id="reply" maxlength="1200" required autocomplete="off" placeholder="${c.status === 'Resolved' ? 'Request a change or send STOP…' : 'Type a message…'}" aria-label="Message"><button class="icon primary" title="Send message">${icon('send', 18)}</button></div></form>`
   const keep = detail?.id === c.id && detail?.status === c.status
   const draft = keep ? $('reply')?.value : ''
   const focus = document.activeElement === $('reply')

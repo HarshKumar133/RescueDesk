@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import { createHmac, createHash, createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { preserveUncertain } from './agent.js'
 import { TMS } from './tms.js'
 import { simulated } from './demo.js'
 
@@ -48,6 +49,13 @@ export function store(dir) {
       : null
   const suppressed = (id) => !!sql('SELECT 1 FROM suppressed WHERE contact=?').get(id)
   function save(scope, c, delay) {
+    if (c.contact && suppressed(c.contact) && c.status !== 'Opted out') {
+      c.status = 'Opted out'
+      delete c.pending
+      preserveUncertain(c, Date.now())
+      const stored = get(c.id)?.c
+      if (stored) c.events = stored.events
+    }
     if (c.contact && c.status === 'Opted out' && !suppressed(c.contact)) {
       sql('INSERT OR IGNORE INTO suppressed VALUES(?)').run(c.contact)
       for (const other of list(scope)) {
@@ -55,7 +63,7 @@ export function store(dir) {
         other.status = 'Opted out'
         other.events.push({ role: 'system', text: 'Contact opted out', at: Date.now() })
         delete other.pending
-        delete other.job
+        preserveUncertain(other, Date.now())
         save(scope, other, delay)
       }
     }

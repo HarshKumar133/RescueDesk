@@ -1,0 +1,83 @@
+courier,waybill,event_id,shipment_status,scan_time,attempt,ndr_reason,action_by,payment_mode,consent_status,owner,allowed_action,service_zone,cost_inr,staff_seconds,arm
+North Line,NL483453,NL483453-1,NDR,2026-12-21T16:29:43.816Z,1,later delivery,2026-12-21T17:33:43.816Z,COD,yes,merchant,reattempt,Delhi,0,0,
+Swift Parcel,SP483927,SP483927-1,NDR,2026-12-21T16:17:43.816Z,1,later delivery,2026-12-21T18:11:43.816Z,COD,yes,merchant,reattempt,Pune,0,0,
+City Post,CP484401,CP484401-1,NDR,2026-12-21T16:05:43.816Z,1,later delivery,2026-12-21T20:13:43.816Z,COD,yes,merchant,reattempt,Hyderabad,0,0,
+North Line,NL484875,NL484875-1,NDR,2026-12-21T15:53:43.816Z,1,cod_not_ready,2026-12-21T19:37:43.816Z,COD,yes,merchant,reattempt,Delhi,0,0,
+Swift Parcel,SP485349,SP485349-1,NDR,2026-12-21T15:41:43.816Z,1,address issue,2026-12-21T19:57:43.816Z,COD,yes,merchant,reattempt,Pune,0,0,
+City Post,CP485823,CP485823-1,NDR,2026-12-21T15:29:43.816Z,1,refused,2026-12-21T16:22:43.816Z,COD,yes,merchant,reattempt,Hyderabad,0,0,
+North Line,NL486297,NL486297-1,NDR,2026-12-21T15:17:43.816Z,1,cod_not_ready,2026-12-21T19:47:43.816Z,COD,yes,carrier,reattempt,Delhi,0,0,
+Swift Parcel,SP486771,SP486771-1,NDR,2026-12-21T15:05:43.816Z,1,address issue,2026-12-21T19:47:43.816Z,COD,yes,carrier,reattempt,Pune,0,0,
+City Post,CP487245,CP487245-1,NDR,2026-12-21T14:53:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Hyderabad,0,0,
+City Post,CP487245,CP487245-2,requested,2026-12-21T15:02:43.816Z,,,,,,,,,0.6,20,
+North Line,NL487719,NL487719-1,NDR,2026-12-21T14:41:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Delhi,0,0,
+North Line,NL487719,NL487719-2,requested,2026-12-21T14:50:43.816Z,,,,,,,,,0.6,20,
+North Line,NL487719,NL487719-3,accepted,2026-12-21T14:59:43.816Z,,,,,,,,,0,0,
+Swift Parcel,SP488193,SP488193-1,NDR,2026-12-21T14:29:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Pune,0,0,
+Swift Parcel,SP488193,SP488193-2,requested,2026-12-21T14:38:43.816Z,,,,,,,,,0.6,20,
+Swift Parcel,SP488193,SP488193-3,accepted,2026-12-21T14:47:43.816Z,,,,,,,,,0,0,
+Swift Parcel,SP488193,SP488193-4,attempted,2026-12-21T14:59:43.816Z,,,,,,,,,1.25,30,
+City Post,CP488667,CP488667-1,NDR,2026-12-21T14:17:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Hyderabad,0,0,assisted
+City Post,CP488667,CP488667-2,requested,2026-12-21T14:26:43.816Z,,,,,,,,,0.6,20,assisted
+City Post,CP488667,CP488667-3,accepted,2026-12-21T14:35:43.816Z,,,,,,,,,0,0,assisted
+City Post,CP488667,CP488667-4,attempted,2026-12-21T14:47:43.816Z,,,,,,,,,1.25,30,assisted
+City Post,CP488667,CP488667-5,delivered,2026-12-21T15:07:43.816Z,,,,,,,,,0,0,assisted
+North Line,NL489141,NL489141-1,NDR,2026-12-21T14:05:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Delhi,0,0,assisted
+North Line,NL489141,NL489141-2,requested,2026-12-21T14:14:43.816Z,,,,,,,,,0.6,20,assisted
+North Line,NL489141,NL489141-3,accepted,2026-12-21T14:23:43.816Z,,,,,,,,,0,0,assisted
+North Line,NL489141,NL489141-4,attempted,2026-12-21T14:35:43.816Z,,,,,,,,,1.25,30,assisted
+North Line,NL489141,NL489141-5,delivered,2026-12-21T14:55:43.816Z,,,,,,,,,0,0,assisted
+Swift Parcel,SP489615,SP489615-1,NDR,2026-12-21T13:53:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Pune,0,0,assisted
+Swift Parcel,SP489615,SP489615-2,requested,2026-12-21T14:02:43.816Z,,,,,,,,,0.6,20,assisted
+Swift Parcel,SP489615,SP489615-3,accepted,2026-12-21T14:11:43.816Z,,,,,,,,,0,0,assisted
+Swift Parcel,SP489615,SP489615-4,attempted,2026-12-21T14:23:43.816Z,,,,,,,,,1.25,30,assisted
+Swift Parcel,SP489615,SP489615-5,delivered,2026-12-21T14:43:43.816Z,,,,,,,,,0,0,assisted
+City Post,CP490089,CP490089-1,NDR,2026-12-21T13:41:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Hyderabad,0,0,assisted
+City Post,CP490089,CP490089-2,requested,2026-12-21T13:50:43.816Z,,,,,,,,,0.6,20,assisted
+City Post,CP490089,CP490089-3,accepted,2026-12-21T13:59:43.816Z,,,,,,,,,0,0,assisted
+City Post,CP490089,CP490089-4,attempted,2026-12-21T14:11:43.816Z,,,,,,,,,1.25,30,assisted
+City Post,CP490089,CP490089-5,delivered,2026-12-21T14:31:43.816Z,,,,,,,,,0,0,assisted
+North Line,NL490563,NL490563-1,NDR,2026-12-21T13:29:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Delhi,0,0,assisted
+North Line,NL490563,NL490563-2,requested,2026-12-21T13:38:43.816Z,,,,,,,,,0.6,20,assisted
+North Line,NL490563,NL490563-3,accepted,2026-12-21T13:47:43.816Z,,,,,,,,,0,0,assisted
+North Line,NL490563,NL490563-4,attempted,2026-12-21T13:59:43.816Z,,,,,,,,,1.25,30,assisted
+North Line,NL490563,NL490563-5,delivered,2026-12-21T14:19:43.816Z,,,,,,,,,0,0,assisted
+Swift Parcel,SP491037,SP491037-1,NDR,2026-12-21T13:17:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Pune,0,0,assisted
+Swift Parcel,SP491037,SP491037-2,requested,2026-12-21T13:26:43.816Z,,,,,,,,,0.6,20,assisted
+Swift Parcel,SP491037,SP491037-3,accepted,2026-12-21T13:35:43.816Z,,,,,,,,,0,0,assisted
+Swift Parcel,SP491037,SP491037-4,attempted,2026-12-21T13:47:43.816Z,,,,,,,,,1.25,30,assisted
+Swift Parcel,SP491037,SP491037-5,delivered,2026-12-21T14:07:43.816Z,,,,,,,,,0,0,assisted
+City Post,CP491511,CP491511-1,NDR,2026-12-21T13:05:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Hyderabad,0,0,assisted
+City Post,CP491511,CP491511-2,requested,2026-12-21T13:14:43.816Z,,,,,,,,,0.6,20,assisted
+City Post,CP491511,CP491511-3,accepted,2026-12-21T13:23:43.816Z,,,,,,,,,0,0,assisted
+City Post,CP491511,CP491511-4,attempted,2026-12-21T13:35:43.816Z,,,,,,,,,1.25,30,assisted
+City Post,CP491511,CP491511-5,delivered,2026-12-21T13:55:43.816Z,,,,,,,,,0,0,assisted
+North Line,NL491985,NL491985-1,NDR,2026-12-21T12:53:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Delhi,0,0,assisted
+North Line,NL491985,NL491985-2,requested,2026-12-21T13:02:43.816Z,,,,,,,,,0.6,20,assisted
+North Line,NL491985,NL491985-3,accepted,2026-12-21T13:11:43.816Z,,,,,,,,,0,0,assisted
+North Line,NL491985,NL491985-4,attempted,2026-12-21T13:23:43.816Z,,,,,,,,,1.25,30,assisted
+North Line,NL491985,NL491985-5,delivered,2026-12-21T13:43:43.816Z,,,,,,,,,0,0,assisted
+Swift Parcel,SP492459,SP492459-1,NDR,2026-12-21T12:41:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Pune,0,0,assisted
+Swift Parcel,SP492459,SP492459-2,requested,2026-12-21T12:50:43.816Z,,,,,,,,,0.6,20,assisted
+Swift Parcel,SP492459,SP492459-3,accepted,2026-12-21T12:59:43.816Z,,,,,,,,,0,0,assisted
+Swift Parcel,SP492459,SP492459-4,attempted,2026-12-21T13:11:43.816Z,,,,,,,,,1.25,30,assisted
+Swift Parcel,SP492459,SP492459-5,delivered,2026-12-21T13:31:43.816Z,,,,,,,,,0,0,assisted
+City Post,CP492933,CP492933-1,NDR,2026-12-21T12:29:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Hyderabad,0,0,assisted
+City Post,CP492933,CP492933-2,requested,2026-12-21T12:38:43.816Z,,,,,,,,,0.6,20,assisted
+City Post,CP492933,CP492933-3,accepted,2026-12-21T12:47:43.816Z,,,,,,,,,0,0,assisted
+City Post,CP492933,CP492933-4,attempted,2026-12-21T12:59:43.816Z,,,,,,,,,1.25,30,assisted
+City Post,CP492933,CP492933-5,returned,2026-12-21T13:19:43.816Z,,,,,,,,,0,0,assisted
+North Line,NL493407,NL493407-1,NDR,2026-12-21T12:17:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Delhi,0,0,assisted
+North Line,NL493407,NL493407-2,requested,2026-12-21T12:26:43.816Z,,,,,,,,,0.6,20,assisted
+North Line,NL493407,NL493407-3,accepted,2026-12-21T12:35:43.816Z,,,,,,,,,0,0,assisted
+North Line,NL493407,NL493407-4,attempted,2026-12-21T12:47:43.816Z,,,,,,,,,1.25,30,assisted
+North Line,NL493407,NL493407-5,delivered,2026-12-21T13:07:43.816Z,,,,,,,,,0,0,assisted
+Swift Parcel,SP493881,SP493881-1,NDR,2026-12-21T12:05:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Pune,0,0,assisted
+Swift Parcel,SP493881,SP493881-2,requested,2026-12-21T12:14:43.816Z,,,,,,,,,0.6,20,assisted
+Swift Parcel,SP493881,SP493881-3,accepted,2026-12-21T12:23:43.816Z,,,,,,,,,0,0,assisted
+Swift Parcel,SP493881,SP493881-4,attempted,2026-12-21T12:35:43.816Z,,,,,,,,,1.25,30,assisted
+Swift Parcel,SP493881,SP493881-5,delivered,2026-12-21T12:55:43.816Z,,,,,,,,,0,0,assisted
+City Post,CP494355,CP494355-1,NDR,2026-12-21T11:53:43.816Z,1,later delivery,2026-12-21T19:47:43.816Z,COD,yes,merchant,reattempt,Hyderabad,0,0,assisted
+City Post,CP494355,CP494355-2,requested,2026-12-21T12:02:43.816Z,,,,,,,,,0.6,20,assisted
+City Post,CP494355,CP494355-3,accepted,2026-12-21T12:11:43.816Z,,,,,,,,,0,0,assisted
+City Post,CP494355,CP494355-4,attempted,2026-12-21T12:23:43.816Z,,,,,,,,,1.25,30,assisted
+City Post,CP494355,CP494355-5,delivered,2026-12-21T12:43:43.816Z,,,,,,,,,0,0,assisted

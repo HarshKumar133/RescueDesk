@@ -143,6 +143,18 @@ const rows = {
     'एक बार याद दिला रहे हैं। डिलीवरी में मदद चाहिए?',
     'ஒரு நினைவூட்டல். டெலிவரிக்கு உதவி வேண்டுமா?',
   ],
+  elapsed: [
+    'That time has already passed.',
+    'Yeh waqt beet gaya hai.',
+    'वह समय बीत चुका है।',
+    'அந்த நேரம் கடந்துவிட்டது.',
+  ],
+  change: [
+    'Your earlier request is still on file. Our team will check the change with dispatch.',
+    'Pehli request abhi bhi darj hai. Team dispatch se badlav check karegi.',
+    'पहला अनुरोध दर्ज है। हमारी टीम बदलाव के लिए डिस्पैच से जाँच करेगी।',
+    'முந்தைய கோரிக்கை பதிவில் உள்ளது. மாற்றத்தை எங்கள் குழு சரிபார்க்கும்.',
+  ],
   handoff: [
     'I’m passing this to our delivery team for review.',
     'Delivery team ko review ke liye bhej raha hoon.',

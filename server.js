@@ -1,10 +1,10 @@
 import http from 'node:http'
 import { readFileSync } from 'node:fs'
 import { store } from './src/store.js'
-import { start, receive, stamp, tick, finished, flush } from './src/agent.js'
+import { start, receive, tick, finished, flush } from './src/agent.js'
 import { seed, rowFor, reasons } from './src/demo.js'
 import { languages } from './src/copy.js'
-import { forbidden } from './src/nlu.js'
+import { operatorTurn } from './src/operator.js'
 import { Failure } from './src/tms.js'
 
 process.umask(0o077)
@@ -25,13 +25,20 @@ async function serial(id, fn) {
 const ensure = (ok, status = 400) => {
   if (!ok) throw new Failure(status)
 }
-const save = (scope) => (c) => db.save(scope, c, delay)
+const save = (scope) =>
+  Object.assign((c) => db.save(scope, c, delay), {
+    suppressed: (c) => c.contact && db.suppressed(c.contact),
+  })
 const messages = (c, index = 0) =>
   c.events
     .slice(index)
     .filter((e) => e.role === 'agent')
     .map(({ text }) => ({ text }))
-const publicCase = ({ job, contact, ...c }) => ({ ...c, blocked: !!job })
+const publicCase = ({ job, contact, reconciliation, ...c }) => ({
+  ...c,
+  blocked: !!job,
+  requiresReconciliation: !!reconciliation,
+})
 function ingest(scope, row) {
   const existing = db.find(scope, row.awb)
   if (existing && (existing.ndr === row.ndr_id || existing.status === 'Opted out')) return existing
@@ -107,26 +114,8 @@ async function turn(id, b, mode, scope) {
     }
     if (mode === 'eval') ensure(!entry.scope.startsWith('demo-'), 404)
     const before = c.events.length
-    if (mode === 'takeover' || mode === 'release') {
-      ensure(!finished(c) && !c.job, 409)
-      ensure(mode === 'takeover' || c.status === 'Human', 409)
-      // Never re-use a proposal after a human may have changed the details.
-      delete c.pending
-      delete c.slot
-      delete c.addr
-      c.status = mode === 'takeover' ? 'Human' : 'Active'
-      stamp(c, mode === 'takeover' ? 'Ops took over' : 'AI resumed')
-    } else if (mode === 'ops') {
-      ensure(c.status === 'Human' && !c.job, 409)
-      const text = textOf(b)
-      ensure(
-        !forbidden(text) &&
-          !/(?:reimburs|rebate|waiv|money back|promo|coupon|no charge|zero cost|मुफ्त|விலை குறை)/i.test(
-            text,
-          ),
-        422,
-      )
-      stamp(c, text, Date.now(), 'ops')
+    if (['takeover', 'release', 'ops'].includes(mode)) {
+      operatorTurn(c, mode, mode === 'ops' ? textOf(b) : '', ensure)
     } else {
       await receive(c, textOf(b), db.client(entry.scope), save(entry.scope))
     }
@@ -189,6 +178,7 @@ async function api(req, res, path) {
       brand: c.brand,
       awb: c.awb,
       status: c.status,
+      wrongRecipient: !!c.wrongRecipient,
       events: c.events.filter((e) => e.role !== 'system'),
     }
   }

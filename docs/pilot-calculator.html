@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'">
+<title>RescueDesk · Parcel pilot economics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#162a3b;background:#f4f6fa}
+main{width:min(1080px,93%);margin:32px auto}header,nav,.row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+header{border-bottom:1px solid #d4dde4;padding-bottom:15px;font-weight:700;color:#2847ac}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,41px);line-height:1.16;letter-spacing:-.04em;margin:28px 0 10px}
+h2{font-size:19px;letter-spacing:-.02em}p,small,summary{color:#536578}p{max-width:80ch}
+nav{justify-content:flex-start;margin:22px 0 15px}button,input{font:inherit;border:1px solid #c5d0de;border-radius:8px;padding:9px 13px;color:inherit;background:white}
+button{cursor:pointer;font-weight:550;font-size:14px}button:hover,button[aria-pressed=true]{background:#e4ebff;color:#1536a0;border-color:#96afe9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}section,details{padding:24px;background:white;border:1px solid #dce3ed;border-radius:16px}
+label{display:grid;grid-template-columns:1fr 105px;gap:12px;align-items:center;margin:15px 0;font-size:14px;font-weight:550}
+input{width:100%;text-align:right;font-variant-numeric:tabular-nums}small{font-weight:450;display:block;font-size:13px}
+.total{padding:21px 24px;background:#132d42;color:white;border-radius:12px;margin-bottom:16px}
+.total strong{font-size:clamp(30px,3vw,41px);display:block;letter-spacing:-.03em;overflow-wrap:anywhere}.total small{color:#c1d4e3}
+.row{border-bottom:1px solid #e3eaf0;padding:12px 0;font-size:14px}.row b{font-variant-numeric:tabular-nums}
+#gate{padding:14px;border-radius:9px;background:#ffefd9;margin-top:17px;font-size:14px;color:#794516}
+#gate.good{color:#14523b;background:#dff4ea}details{margin-top:16px;font-size:14px}summary{font-weight:650;cursor:pointer}details p{margin-top:12px}footer{margin:18px 0 28px;font-size:13px;color:#536578}
+@media(max-width:740px){.grid{grid-template-columns:1fr}section{padding:18px}main{margin:18px auto}}
+</style>
+</head>
+<body><main>
+<header><span>RescueDesk &nbsp; / &nbsp; Pilot economics</span><small>Parcel delivery &nbsp; · &nbsp; Offline worksheet</small></header>
+<h1>Would fewer returns pay for the pilot?</h1>
+<p>Compare one month of assisted delivery with the merchant’s current process. All presets are illustrative. Replace them with data from comparable, completed cohorts.</p>
+<nav aria-label="Illustrative scenarios"><button type="button" data-case="0">D2C merchant</button><button type="button" data-case="1">Small trader</button><button type="button" data-case="2">Lower impact</button></nav>
+<div class="grid">
+<section><h2>Monthly assumptions</h2>
+<form id="inputs">
+<label>Eligible failed shipments<input type="number" id="volume" min="1" max="100000000" step="1" required></label>
+<label><span>Reduction in returns <small>Percentage points, e.g. 31% to 24% = 7</small></span><input type="number" id="rto" min="-100" max="100" step="any" required></label>
+<label><span>Increase in deliveries <small>Percentage points, measured separately</small></span><input type="number" id="lift" min="-100" max="100" step="any" required></label>
+<label><span>Avoidable freight per return <small>₹ saved after the initial attempt</small></span><input type="number" id="freight" min="0" max="1000000" step="any" required></label>
+<label><span>Extra cost per eligible case <small>₹ for messages, staff, retries and compute, less costs displaced</small></span><input type="number" id="cost" min="-1000000" max="1000000" step="any" required></label>
+<label><span>Extra fixed cost per month <small>₹ including software and allocated setup</small></span><input type="number" id="fixed" min="0" max="1000000000" step="any" required></label>
+</form>
+<small>Use a negative change if a result got worse. Keep return and delivery changes separate when losses, cancellations or unresolved cases move.</small>
+</section>
+<section aria-live="polite" id="result"></section>
+</div>
+<details><summary>How the estimates work</summary>
+<p>Expected returns avoided = eligible cases × percentage-point reduction ÷ 100. Gross freight savings = avoided returns × avoidable freight. Extra monthly spend = fixed costs + eligible cases × extra cost per case. Net savings subtract extra spend from gross savings.</p>
+<p>The fixed-cost ceiling equals gross savings less variable spend. If negative, the service loses money even at zero fixed cost. For the brief’s strict target, extra spend must be below ₹10 × additional deliveries. Cost per additional delivery has no useful denominator when delivery lift is zero or negative. Thresholds use unrounded values.</p>
+<p>This scenario excludes order margin, unpriced quality effects and uncertainty. It cannot attribute a change to the product without a comparison group. Fractional deliveries are expectations. Do not count a booking as a delivery or enter personal data. Inputs stay in this page and reset on reload.</p>
+</details>
+<footer>Figures in Indian rupees. Use actual billed amounts. The ₹10 target comes from the assessment kickoff and needs confirmation with the buyer.</footer>
+</main>
+<script>
+const scenarios=[[1000,7,7,175,5,0],[40,7,7,175,5,0],[1000,2,2,175,5,0]]
+function calculate([volume,rto,lift,freight,cost,fixed]){
+ const avoided=volume*rto/100
+ const deliveries=volume*lift/100
+ const gross=avoided*freight
+ const ceiling=gross-volume*cost
+ const spend=volume*cost+fixed
+ return {avoided,deliveries,gross,ceiling,spend,net:ceiling-fixed,
+   unit:deliveries>0?spend/deliveries:null, underTarget:deliveries>0&&spend<10*deliveries}
+}
+const num=n=>n.toLocaleString('en-IN',{maximumFractionDigits:2})
+const money=n=>(n<0?'−':'')+'₹'+num(Math.abs(n))
+const inputs=Array.from(document.querySelectorAll('input'))
+const buttons=Array.from(document.querySelectorAll('button'))
+const result=document.querySelector('#result')
+function render(){
+ if(!inputs.every(i=>i.checkValidity())){
+   result.textContent='Enter a valid number in each field. Volume must be a positive whole number. Changes must be between −100 and 100 points.'
+   return
+ }
+ const m=calculate(inputs.map(i=>i.valueAsNumber))
+ const target=m.unit===null?'No positive delivery lift. Cost per extra delivery is undefined.':
+   m.underTarget?'Below the ₹10 incremental cost target.':'The ₹10 incremental cost target is not met.'
+ const rows=[['Expected returns avoided',num(m.avoided)],['Expected additional deliveries',num(m.deliveries)],
+   ['Gross freight savings',money(m.gross)],['Extra monthly spend',money(m.spend)],
+   ['Break-even fixed cost',m.ceiling<0?'No viable fee':money(m.ceiling)],['Cost per additional delivery',m.unit===null?'—':money(m.unit)]]
+ result.innerHTML='<div class="total"><small>Estimated monthly net savings</small><strong>'+money(m.net)+'</strong>'+
+  (m.net>0?'Savings exceed costs':m.net===0?'Break-even':'Costs exceed savings')+'</div>'+
+  rows.map(([key,value])=>'<div class="row"><span>'+key+'</span><b>'+value+'</b></div>').join('')+
+  '<div id="gate" class="'+(m.underTarget?'good':'')+'">'+target+'</div>'
+}
+function choose(index){
+ inputs.forEach((i,j)=>i.value=scenarios[index][j])
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===index)))
+ render()
+}
+buttons.forEach((b,j)=>b.addEventListener('click',()=>choose(j)))
+document.querySelector('form').addEventListener('submit',e=>e.preventDefault())
+document.querySelector('form').addEventListener('input',()=>{buttons.forEach(b=>b.setAttribute('aria-pressed','false'));render()})
+choose(0)
+</script></body></html>
