@@ -123,16 +123,16 @@ export async function flush(c, client, save, now = Date.now()) {
     job.retryAt = null
     c.status = 'Needs ops'
     stamp(c, 'Slot expired · verify booking with dispatch before any further action', now)
-    save(c)
+    await save(c)
     return
   }
   try {
     await client.write(c.awb, routes[kind], body, token)
   } catch (e) {
-    if (save.suppressed?.(c) && kind !== 'opt_out') {
+    if ((await save.suppressed?.(c)) && kind !== 'opt_out') {
       preserveUncertain(c, now)
       c.status = 'Opted out'
-      save(c)
+      await save(c)
       return
     }
     const terminal = e.status >= 400 && e.status < 500 && ![408, 429].includes(e.status)
@@ -151,16 +151,16 @@ export async function flush(c, client, save, now = Date.now()) {
       c.status = 'Needs ops'
       if (job.tries === 1) send(c, say(c, 'handoff'), now)
     }
-    save(c)
+    await save(c)
     return
   }
-  if (save.suppressed?.(c) && kind !== 'opt_out') {
+  if ((await save.suppressed?.(c)) && kind !== 'opt_out') {
     stamp(c, 'TMS accepted after contact suppression · ' + routes[kind], now)
     c.status = 'Opted out'
     c.result = body
     c.outcome = kind
     delete c.job
-    save(c)
+    await save(c)
     return
   }
   stamp(c, 'TMS accepted · ' + routes[kind], now)
@@ -171,14 +171,14 @@ export async function flush(c, client, save, now = Date.now()) {
   delete c.job
   if (kind !== 'opt_out')
     send(c, say(c, 'ok_' + kind) + (kind === 'reattempt' ? ' ' + describe(c, job) + '.' : ''), now)
-  save(c)
+  await save(c)
 }
 async function commit(c, action, client, save, now) {
   c.job = { ...action, token: crypto.randomUUID(), retryAt: now }
   delete c.pending
   c.status = action.kind === 'opt_out' ? 'Opted out' : 'Writing'
   stamp(c, 'TMS write requested · ' + routes[action.kind], now)
-  save(c)
+  await save(c)
   await flush(c, client, save, now)
 }
 export async function receive(c, raw, client, save = () => {}, now = Date.now()) {

@@ -105,19 +105,17 @@ export function reconcile(records, decisions) {
   }
   return { valid, issues }
 }
-export function intake({ run, one, all, transaction, clock }) {
+export function intake({ rows, append, transaction, clock }) {
   const history = (team) => [
-    ...all('SELECT body FROM scans WHERE team=? ORDER BY rowid', team).map((r) =>
+    ...rows('scans', team).map((r) =>
       wrap(JSON.parse(r.body), { batch: 'legacy', source: 'Prior import' }),
     ),
-    ...all('SELECT body,meta FROM records WHERE team=? ORDER BY rowid', team).map((r) =>
-      wrap(JSON.parse(r.body), JSON.parse(r.meta)),
-    ),
+    ...rows('records', team).map((r) => wrap(JSON.parse(r.body), JSON.parse(r.meta))),
   ]
   function profiles(a) {
-    return all('SELECT * FROM profiles WHERE team=? ORDER BY version', a.team).map(
-      ({ label, version, body }) => ({ label, version, ...JSON.parse(body) }),
-    )
+    return rows('profiles', a.team)
+      .sort((x, y) => x.version - y.version)
+      .map(({ label, version, body }) => ({ label, version, ...JSON.parse(body) }))
   }
   function saveProfile(a, b) {
     requireThat(a.role === 'owner', 'Owner access required.', 403)
@@ -147,15 +145,12 @@ export function intake({ run, one, all, transaction, clock }) {
       ) && targets.every((k) => fields.includes(k)),
       'Only operational column names are allowed.',
     )
-    const version =
-      1 + one('SELECT count(*) AS n FROM profiles WHERE team=? AND label=?', a.team, label).n
-    run(
-      'INSERT INTO profiles VALUES(?,?,?,?)',
-      a.team,
+    const version = 1 + profiles(a).filter((p) => p.label === label).length
+    append('profiles', a.team, {
       label,
       version,
-      JSON.stringify({ zone, headers, targets, operator: nameOf(a), at: clock() }),
-    )
+      body: JSON.stringify({ zone, headers, targets, operator: nameOf(a), at: clock() }),
+    })
     return { label, version, zone, headers, targets }
   }
   function apply(a, files, commit = false) {
@@ -295,36 +290,30 @@ export function intake({ run, one, all, transaction, clock }) {
       transaction(() => {
         const batch = randomUUID()
         for (const { meta, hash, ...body } of combined)
-          run(
-            'INSERT INTO records VALUES(?,?,?,?)',
-            a.team,
+          append('records', a.team, {
             hash,
-            JSON.stringify(body),
-            JSON.stringify({ ...meta, batch, at: now, operator: nameOf(a) }),
-          )
-        run(
-          'INSERT INTO imports VALUES(?,?,?,?,?,?)',
-          a.team,
-          now,
-          nameOf(a),
-          accepted.length,
+            body: JSON.stringify(body),
+            meta: JSON.stringify({ ...meta, batch, at: now, operator: nameOf(a) }),
+          })
+        append('imports', a.team, {
+          at: now,
+          operator: nameOf(a),
+          added: accepted.length,
           skipped,
-          errors.length,
-        )
-        run('INSERT INTO audit VALUES(?,?,?,?,?)', a.team, now, nameOf(a), 'import', batch)
+          rejected: errors.length,
+        })
+        append('audit', a.team, { stamp: now, actor: nameOf(a), action: 'import', ref: batch })
       })
     }
-    const preview = combined
-      .slice(0, 8)
-      .map((e) => ({
-        awb: e.awb,
-        carrier: e.carrier,
-        at: e.at,
-        record: e.action || (e.arm && e.kind === 'trial' && e.arm) || e.status,
-        reason: e.reason,
-        row: e.meta.row,
-        file: e.meta.file,
-      }))
+    const preview = combined.slice(0, 8).map((e) => ({
+      awb: e.awb,
+      carrier: e.carrier,
+      at: e.at,
+      record: e.action || (e.arm && e.kind === 'trial' && e.arm) || e.status,
+      reason: e.reason,
+      row: e.meta.row,
+      file: e.meta.file,
+    }))
     return {
       revision,
       added: accepted.length,

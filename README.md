@@ -1,8 +1,12 @@
 # RescueDesk · Dellivery NDR Rescue
 
-A multilingual web chat for recovering failed deliveries. The desk can inspect what was proposed, take over a conversation and see what Dellivery accepted. Built for the Round 2 pilot with Node 24, SQLite and browser JavaScript. No npm dependencies, external model key or build step.
+A multilingual web chat for recovering failed deliveries. The desk can inspect what was proposed, take over a conversation and see what Dellivery accepted. Built with Node 24 and browser JavaScript. The local apps use SQLite. The Vercel build uses PostgreSQL and one Node function. Neither requires an external model key.
 
 [Discovery](docs/discovery.md) · [Architecture](ARCHITECTURE.md) · [Walkthrough and submission text](docs/walkthrough.md)
+
+## Vercel and PostgreSQL
+
+Follow [the Vercel setup guide](docs/vercel.md). Run `npm ci` and `npm run build:vercel`. The merchant landing page is at `/`, the workspace at `/desk` and the original assessment console at `/assessment`. The serverless API requires a dedicated PostgreSQL connection. The judging hooks retain their original URLs and require an explicit flag and vault key.
 
 ## RescueDesk merchant release
 
@@ -77,6 +81,7 @@ For a hosted integration check, enable evaluation, set `APP_URL` to the running 
 
 | Check | Observed |
 |---|---|
+| PostgreSQL checks | Five integration tests against PostgreSQL 17 with simulated TMS, including instance replacement and SQLite import |
 | Automated tests | 54 passed, including lost response, restart, concurrent confirmations, opt-out, isolated workspaces and Inbox takeover |
 | Pilot replay | 300/300, including 97 schedules, 55 addresses and 21 silent conversations |
 | Merchant replay | 2,000 events imported, 2,000 duplicates skipped, no case ready without eligibility evidence |
@@ -86,7 +91,7 @@ For a hosted integration check, enable evaluation, set `APP_URL` to the running 
 | Container (prior assessment run) | Image built and started locally, HTTP inbox returned 20 demo cases |
 | Browser | Desktop and narrow inbox, human takeover, operator reply in separate customer chat |
 
-## Deploy when ready
+## Alternative single-server deployment for the original assessment
 
 Run one always-on instance with a writable persistent volume. Set the secrets in the host's environment and bind `HOST=0.0.0.0`. The included Dockerfile uses port 3000 unless overridden, a non-root user and `/data`. With Docker running, a local container check is
 
@@ -106,6 +111,8 @@ For the assessment, set both private desk variables, `ENABLE_EVAL=true` and a pe
 - Pilot storage holds chat text locally. Use only simulated customer data. Real deployment requires identity, retention, monitoring and consent controls described in [Architecture](ARCHITECTURE.md).
 
 ## AI usage log
+
+Codex added the Vercel routing and build, PostgreSQL adapter, transactional migration, scheduled task endpoint and local integration tests. The hosted build was tested locally with synthetic data. Publishing and configuring the production account remain owner actions.
 
 Codex implemented the [local release](docs/merchant-release.md), including schema changes, shift controls, mapping, economics, recovery drills and tests. It ran local synthetic checks and browser walkthroughs. No partner interviews or real integration checks were made for this release.
 

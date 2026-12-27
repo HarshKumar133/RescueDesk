@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.13"
+    "node": "24.x"
   },
   "scripts": {
     "merchant:replay": "node scripts/merchant-replay.js",
@@ -16,6 +16,14 @@
     "start": "node --env-file-if-exists=.env server.js",
     "test": "node --test test/*.test.js",
     "eval": "node scripts/eval.js",
-    "smoke": "node scripts/smoke.js"
+    "smoke": "node scripts/smoke.js",
+    "build:vercel": "node scripts/build-vercel.js",
+    "db:import-local": "node scripts/import-local.js",
+    "db:migrate": "node scripts/migrate.js",
+    "test:postgres": "node --test test/hosted.integration.js",
+    "preview:hosted": "node scripts/preview-hosted.js"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
   }
 }

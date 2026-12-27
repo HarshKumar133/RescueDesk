@@ -58,6 +58,7 @@ export class TMS {
           const value = res.headers.get('Retry-After') || '3'
           const delay = isNaN(+value) ? Date.parse(value) - Date.now() : +value * 1000
           this.window.until = Date.now() + Math.max(500, delay || 3000)
+          await this.window.defer?.(this.window.until)
         }
         await res.body?.cancel()
       } catch {

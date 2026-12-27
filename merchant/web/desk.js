@@ -134,10 +134,11 @@ async function api(path, body) {
     body: body && JSON.stringify(body),
   }).catch(() => {
     throw Error(
-      'Cannot reach the local desk. Keep this tab open and check the latest activity before retrying.',
+      'Cannot reach RescueDesk. Keep this tab open and check the latest activity before retrying.',
     )
   })
-  const data = await response.json()
+  if(response.status===413)throw Error('Upload too large for this server. Split your files and preview again.')
+  const data = await response.json().catch(()=>{throw Error('Server unavailable. Keep this tab open and retry.')})
   if (!response.ok) {
     if (response.status === 401 && user && path !== 'account') {
       dialog.close()
@@ -173,7 +174,7 @@ function welcome() {
   serial++
   $('bar').innerHTML = brand
   $('main').innerHTML =
-    `<div class="panel hero"><h1>Merchant desk</h1><p>Review delivery exceptions, reconcile courier scans and measure final outcomes in a private local workspace.</p>${button('login', 'Sign in', 'primary')}${button('register', 'Create a workspace')}${button('demo', 'Explore synthetic data', 'ghost')}</div>`
+    `<div class="panel hero"><h1>Merchant desk</h1><p>Review delivery exceptions, reconcile courier scans and measure final outcomes in a private workspace.</p>${button('login', 'Sign in', 'primary')}${button('register', 'Create a workspace')}${button('demo', 'Explore synthetic data', 'ghost')}</div>`
 }
 async function boot(demo = false) {
   leaveInbox()
@@ -485,7 +486,7 @@ function workspace() {
  ${
    user.demo
      ? `<p>Sample data is private to this browser session. Switching workspaces leaves the demo behind.</p>${button('register', 'Create a workspace', 'primary')}${button('login', 'Sign in')}`
-     : `<p>Private local workspace. Sign in again after eight hours.</p>${user.role === 'owner' ? button('team', 'Manage team', 'primary') : ''}`
+     : `<p>Private workspace. Sign in again after eight hours.</p>${user.role === 'owner' ? button('team', 'Manage team', 'primary') : ''}`
  }
  <a class="btn" href="/trips">Try the same-trip simulator</a>
  ${button('logout', 'Sign out')}`,
@@ -498,7 +499,7 @@ function auth(mode) {
   modal(
     login ? 'Sign in' : 'Create a workspace',
     `<form id="account"><input type="hidden" name="mode" value="${mode}">${login ? '' : '<label>Business name<input name="name" required minlength="2" maxlength="48"></label>'}
- ${credentials(login)}<p>Your workspace lives on this computer. Use a unique password and save it securely. There is no email recovery.</p><button class="primary">${login ? 'Sign in' : 'Create empty workspace'}</button></form>`,
+ ${credentials(login)}<p>Your workspace is stored on this server. Use only redacted data. Use a unique password and save it securely. There is no email recovery.</p><button class="primary">${login ? 'Sign in' : 'Create empty workspace'}</button></form>`,
   )
 }
 async function team() {

@@ -22,18 +22,37 @@ export function trainingInbox(db, details, clock) {
   const update = db.prepare(
     'UPDATE threads SET revision=revision+1,body=? WHERE team=? AND id=? AND revision=?',
   )
+  return conversations(
+    {
+      list: (team) => list.all(team),
+      find: (team, id) => find.get(team, id),
+      linked: (team, parcel) => linked.get(team, parcel),
+      insert: (...args) => insert.run(...args),
+      update: (...args) => update.run(...args).changes,
+      pending: (now) =>
+        db
+          .prepare(
+            "SELECT * FROM threads WHERE json_extract(body,'$.status')='Waiting' AND coalesce(json_extract(body,'$.reminded'),json_extract(body,'$.created'))<=?",
+          )
+          .all(now - 1800000),
+    },
+    details,
+    clock,
+  )
+}
+export function conversations(repo, details, clock) {
   const unpack = (r) => ({ ...JSON.parse(r.body), revision: r.revision, parcel: r.parcel })
   const add = (a, c, parcel = null) => {
-    insert.run(a.team, c.id, parcel, JSON.stringify(c))
-    return unpack(find.get(a.team, c.id))
+    repo.insert(a.team, c.id, parcel, JSON.stringify(c))
+    return unpack(repo.find(a.team, c.id))
   }
   const write = (row, c) => {
     requireThat(
-      update.run(JSON.stringify(c), row.team, row.id, row.revision).changes === 1,
+      repo.update(JSON.stringify(c), row.team, row.id, row.revision) === 1,
       'Conversation changed. Review the latest messages.',
       409,
     )
-    return unpack(find.get(row.team, row.id))
+    return unpack(repo.find(row.team, row.id))
   }
   function enrich(a, row) {
     const c = unpack(row)
@@ -53,11 +72,7 @@ export function trainingInbox(db, details, clock) {
   // This worker writes simulated events only. It never calls a provider.
   function advance() {
     const now = clock()
-    const pending = db
-      .prepare(
-        "SELECT * FROM threads WHERE json_extract(body,'$.status')='Waiting' AND coalesce(json_extract(body,'$.reminded'),json_extract(body,'$.created'))<=?",
-      )
-      .all(now - 1800000)
+    const pending = repo.pending(now)
     for (const row of pending) {
       const c = JSON.parse(row.body)
       if (c.replied) continue
@@ -72,12 +87,12 @@ export function trainingInbox(db, details, clock) {
     }
   }
   async function inbox(a) {
-    if (a.demo && !list.get(a.team)) {
+    if (a.demo && !repo.list(a.team).length) {
       const examples = await seed(clock())
-      if (!list.get(a.team)) for (const c of examples) add(a, c)
+      if (!repo.list(a.team).length) for (const c of examples) add(a, c)
     }
-    return list
-      .all(a.team)
+    return repo
+      .list(a.team)
       .map((row) => {
         const c = JSON.parse(row.body)
         const { id, awb, name, brand, reason, status, lang, created, closed, outcome } = c
@@ -101,11 +116,11 @@ export function trainingInbox(db, details, clock) {
   function create(a, b) {
     requireThat(a.role !== 'viewer', 'Reviewer access required.', 403)
     requireThat(languages.includes(b.lang), 'Choose a language.')
-    const count = list.all(a.team).length
+    const count = repo.list(a.team).length
     let source
     if (b.parcel != null) {
       const parcel = details(a, b.parcel).shipment
-      const existing = linked.get(a.team, b.parcel)
+      const existing = repo.linked(a.team, b.parcel)
       if (existing) return enrich(a, existing)
       requireThat(parcel.lane === 'Ready', 'This shipment needs review before rehearsal.', 409)
       source = rowFor(
@@ -128,7 +143,7 @@ export function trainingInbox(db, details, clock) {
     return add(a, start(source, clock()), b.parcel)
   }
   async function thread(a, id, mode, b) {
-    const row = find.get(a.team, id)
+    const row = repo.find(a.team, id)
     requireThat(row, 'Conversation not found.', 404)
     if (!mode) return enrich(a, row)
     requireThat(a.role !== 'viewer', 'Reviewer access required.', 403)
@@ -212,7 +227,7 @@ export function trainingInbox(db, details, clock) {
     if (c.pending && row.parcel) c.proposalRevision = context.parcelVersion
     else delete c.proposalRevision
     write(row, c)
-    return enrich(a, find.get(a.team, id))
+    return enrich(a, repo.find(a.team, id))
   }
   return { inbox, create, thread, advance }
 }

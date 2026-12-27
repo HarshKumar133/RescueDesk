@@ -161,7 +161,7 @@ export function shiftUI({ esc, kv, date, opt, button, states }) {
     return `<div class="owners">${kv({ 'Case assignee': c.assignee || 'Unassigned', 'Next review': c.reviewAt ? date(c.reviewAt) + (c.overdue ? ' · Overdue' : '') : 'Closed', 'Contact owner': c.contact_owner, 'Contact permission': c.consent, 'Latest source': (c.source.source || 'Unverified') + ' · ' + age((now - c.at) / 60000) + ' ago', 'Ingestion delay': age(c.lag) })}</div>${conflicts}
    ${
      Object.keys(options).length
-       ? `<form class="work"><h3>Case activity</h3><p>Local decision log only. No message or carrier request is sent.</p>
+       ? `<form class="work"><h3>Case activity</h3><p>Decision log only. No message or carrier request is sent.</p>
    ${select('type', 'Activity', options)}
    <fieldset data-for="handoff reassign">${select('to', 'Assign to', Object.fromEntries([...others, ...(!mine ? [d.operator] : [])].map((n) => [n, n])))}</fieldset>
    <fieldset data-for="edit">${select('replacement', 'Revised recommendation', Object.fromEntries(['Verify manifest', 'Check buyer preference', 'Escalate to supervisor', 'Hold outreach'].map((v) => [v, v])))}</fieldset>

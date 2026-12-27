@@ -1,6 +1,26 @@
 # Architecture
 
-## Merchant pilot boundary
+## Vercel deployment
+
+`vercel.json` selects the Other preset, `dist` as the static root and `api/router.js` as the serverless function. `scripts/build-vercel.js` generates a public allowlist. The original Node servers stay outside the function dependency graph. The landing tour uses fictional data generated at build time.
+
+```mermaid
+flowchart LR
+  Browser --> Pages[Static merchant and assessment pages]
+  Browser --> API[Node 24 function]
+  API --> Desk[Merchant sessions and operations]
+  Desk --> Ledger[(PostgreSQL teams, events, threads)]
+  API --> Assessment[Assessment API and flagged evaluation hooks]
+  Assessment --> Cases[(PostgreSQL cases, outbox, encrypted keys, quotas)]
+  Assessment --> Mock[Assessment TMS sandbox]
+  Clock[Authenticated scheduler] --> API
+```
+
+The two sets of tables share a PostgreSQL schema. Merchant sessions use a hashed opaque cookie, fresh membership checks and workspace-scoped queries. Merchant writes lock their team row, recheck membership, run the same `operations.js` and `inbox.js` policies as SQLite, append new events and update changed threads in one transaction. Reads use a consistent snapshot. A function can reconstruct a case without instance-local state. This trades repeated per-workspace reads for simpler reconciliation. Large imports, frequent Inbox polling and 50,000-record workspaces still need load testing. Demo and business teams are logically isolated on PostgreSQL. Keep real buyer data out of this pilot.
+
+Assessment state is independent of merchant sessions. A revision check commits a pending action before the sandbox call. Concurrent proposals cannot both acquire that revision. The same idempotency token survives a timeout or worker replacement. Shared quota rows coordinate concurrent TMS requests. The scheduled endpoint claims retries and advances offline reminders. Timing depends on the configured schedule. See [deployment and rollback](docs/vercel.md).
+
+## Local merchant pilot boundary
 
 `npm run merchant` starts a separate loopback service. The landing page serves the same fictional courier aggregate to every visitor. The four-section desk is session scoped. The assessment service below remains the only entry point to the TMS sandbox and evaluation hooks.
 

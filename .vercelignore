@@ -1,0 +1,10 @@
+data/
+.private/
+.env*
+*.sqlite*
+dist/
+test/
+docs/
+node_modules/
+*.log
+/server.js
